@@ -18,7 +18,7 @@ export const wedding = {
   venueAddress: "ตำบลโพธิ์กระสังข์ อำเภอขุนหาญ จังหวัดศรีสะเกษ",
   mapUrl: "https://maps.app.goo.gl/9SxLfevWN7E1X4qt9",
   mapQr: "/images/wedding-map-qr.png",
-  congratulationsQr: "/images/wedding-congratulations-qr.png",
+  congratulationsQr: "/images/wedding-congratulations-qr-20261203.png",
   hashtag: "ToteiAndFahForever",
   // Optional real collection URL, e.g. a Google Form. Empty uses a clearly labeled local demo.
   rsvpUrl: "",

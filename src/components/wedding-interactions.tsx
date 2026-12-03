@@ -149,12 +149,12 @@ export function CongratulationsButton() {
   const [isOpen, setIsOpen] = useState(false);
   return <>
     <button className="button button-outline" onClick={() => setIsOpen(true)}><Heart size={16}/> ร่วมยินดีออนไลน์</button>
-    {isOpen && <Modal label="QR ร่วมยินดีออนไลน์จากการ์ดเชิญ" className="congratulations-modal" onClose={() => setIsOpen(false)}>
+    {isOpen && <Modal label="QR ร่วมยินดีออนไลน์" className="congratulations-modal" onClose={() => setIsOpen(false)}>
       <p className="eyebrow">WITH LOVE & GRATITUDE</p>
       <h2>ร่วมยินดีออนไลน์</h2>
       <p>ขอบคุณสำหรับความรักและความปรารถนาดี<br/>ที่มอบให้เราทั้งสองคน</p>
-      <Image src={wedding.congratulationsQr} alt="QR ยินดีออนไลน์ตามการ์ดเชิญของ Totei และ Fah" width={260} height={268} className="congratulations-qr"/>
-      <a className="button button-wine" href={wedding.congratulationsQr} download="totei-fah-congratulations-qr.png"><Download size={16}/> บันทึก QR จากการ์ด</a>
+      <Image src={wedding.congratulationsQr} alt="QR PromptPay สำหรับร่วมยินดีออนไลน์ของ Totei และ Fah" width={1033} height={1505} className="congratulations-qr"/>
+      <a className="button button-wine" href={wedding.congratulationsQr} download="totei-fah-congratulations-qr.png"><Download size={16}/> บันทึก QR Code</a>
     </Modal>}
   </>;
 }

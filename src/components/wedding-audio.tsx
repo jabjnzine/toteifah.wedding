@@ -7,7 +7,6 @@ interface WeddingAudioContextValue {
   isPlaying: boolean;
   isLoading: boolean;
   hasError: boolean;
-  startFromInvitation: () => void;
   toggleMusic: () => void;
 }
 
@@ -15,63 +14,72 @@ const WeddingAudioContext = createContext<WeddingAudioContextValue | null>(null)
 
 export function WeddingAudioProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const hasMadeChoice = useRef(false);
+  const hasUsedMusicButton = useRef(false);
+  const playAttempt = useRef(0);
   const playRequested = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) audio.volume = wedding.music.volume;
-    return () => {
-      playRequested.current = false;
-      audio?.pause();
-    };
-  }, []);
-
-  const startPlayback = useCallback(() => {
+  const startPlayback = useCallback((source: "automatic" | "manual") => {
     const audio = audioRef.current;
     if (!audio) return;
+    const attempt = ++playAttempt.current;
     audio.volume = wedding.music.volume;
     playRequested.current = true;
     setHasError(false);
     setIsLoading(true);
 
-    // Call play directly inside the tap handler to retain browser user activation.
+    // When triggered by a tap, call play while the user gesture is still active.
     void audio.play().then(() => {
-      if (playRequested.current) setIsLoading(false);
-    }).catch(() => {
-      // A pause during loading intentionally cancels the pending play request.
-      if (!playRequested.current) return;
+      if (attempt === playAttempt.current) setIsLoading(false);
+    }).catch((error: unknown) => {
+      if (attempt !== playAttempt.current) return;
       playRequested.current = false;
       setIsPlaying(false);
       setIsLoading(false);
-      setHasError(true);
+      const blocked = error instanceof DOMException && error.name === "NotAllowedError";
+      setHasError(source === "manual" || !blocked);
     });
   }, []);
 
-  const startFromInvitation = useCallback(() => {
-    if (hasMadeChoice.current) return;
-    hasMadeChoice.current = true;
-    startPlayback();
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    function startOnPageClick(event: MouseEvent) {
+      if (!event.isTrusted || hasUsedMusicButton.current || !audio?.paused) return;
+      if (event.target instanceof Element && event.target.closest("[data-wedding-music-control]")) return;
+      startPlayback("automatic");
+    }
+
+    document.addEventListener("click", startOnPageClick, true);
+    startPlayback("automatic");
+
+    return () => {
+      document.removeEventListener("click", startOnPageClick, true);
+      playAttempt.current++;
+      playRequested.current = false;
+      audio.pause();
+    };
   }, [startPlayback]);
 
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    hasMadeChoice.current = true;
+    hasUsedMusicButton.current = true;
     if (playRequested.current || !audio.paused) {
+      playAttempt.current++;
       playRequested.current = false;
       audio.pause();
       setIsPlaying(false);
       setIsLoading(false);
     } else {
-      startPlayback();
+      startPlayback("manual");
     }
   }, [startPlayback]);
 
-  return <WeddingAudioContext.Provider value={{ isPlaying, isLoading, hasError, startFromInvitation, toggleMusic }}>
+  return <WeddingAudioContext.Provider value={{ isPlaying, isLoading, hasError, toggleMusic }}>
     {children}
     <audio
       ref={audioRef}
@@ -82,7 +90,12 @@ export function WeddingAudioProvider({ children }: { children: ReactNode }) {
       onPlay={() => { setIsPlaying(true); setHasError(false); }}
       onPlaying={() => { setIsPlaying(true); setIsLoading(false); }}
       onWaiting={() => { if (playRequested.current) setIsLoading(true); }}
-      onPause={() => { playRequested.current = false; setIsPlaying(false); setIsLoading(false); }}
+      onPause={(event) => {
+        if (!event.currentTarget.paused) return;
+        playRequested.current = false;
+        setIsPlaying(false);
+        setIsLoading(false);
+      }}
       onError={() => { playRequested.current = false; setHasError(true); setIsPlaying(false); setIsLoading(false); }}
     />
   </WeddingAudioContext.Provider>;

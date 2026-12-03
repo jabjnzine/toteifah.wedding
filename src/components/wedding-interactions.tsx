@@ -62,7 +62,6 @@ function Modal({ children, label, onClose, className = "" }: { children: ReactNo
 }
 
 export function InvitationButton() {
-  const { startFromInvitation } = useWeddingAudio();
   const [isOpen, setIsOpen] = useState(false);
   const [isUnsealed, setIsUnsealed] = useState(false);
   const envelopeRef = useRef<HTMLDivElement>(null);
@@ -74,7 +73,7 @@ export function InvitationButton() {
       .to(envelopeRef.current, { y: 15, opacity: 0, duration: 0.4 }, "-=.1");
   }
   return <>
-    <button className="button button-wine" onClick={() => { startFromInvitation(); setIsUnsealed(false); setIsOpen(true); }}><Mail size={16} /> เปิดการ์ดเชิญ <ArrowRight size={16}/></button>
+    <button className="button button-wine" onClick={() => { setIsUnsealed(false); setIsOpen(true); }}><Mail size={16} /> เปิดการ์ดเชิญ <ArrowRight size={16}/></button>
     {isOpen && <Modal label="การ์ดเชิญงานแต่งงาน" onClose={() => setIsOpen(false)} className="invitation-modal">
       {isUnsealed ? <div className="invitation-content">
         <RibbonBow className="invitation-bow"/>
@@ -195,5 +194,5 @@ export function MusicButton() {
   const { isPlaying, isLoading, hasError, toggleMusic } = useWeddingAudio();
   const isActive = isPlaying || isLoading;
   const label = hasError ? "แตะเพื่อลองเปิดเพลงอีกครั้ง" : isLoading ? "กำลังโหลดเพลง…" : isPlaying ? wedding.music.title : "เปิดเพลงคลอเบา ๆ";
-  return <div className="music-widget"><span className="music-track-name" aria-live="polite" title={`${wedding.music.title} — ${wedding.music.artist}`}>{label}</span><button className={isActive ? "music-button is-playing" : "music-button"} onClick={toggleMusic} aria-label={isActive ? "ปิดเพลงประกอบ" : "เปิดเพลงประกอบ"} aria-pressed={isActive} aria-busy={isLoading}>{isActive ? <Music2 size={18}/> : <VolumeX size={18}/>}</button></div>;
+  return <div className="music-widget"><span className="music-track-name" aria-live="polite" title={`${wedding.music.title} — ${wedding.music.artist}`}>{label}</span><button data-wedding-music-control className={isActive ? "music-button is-playing" : "music-button"} onClick={toggleMusic} aria-label={isActive ? "ปิดเพลงประกอบ" : "เปิดเพลงประกอบ"} aria-pressed={isActive} aria-busy={isLoading}>{isActive ? <Music2 size={18}/> : <VolumeX size={18}/>}</button></div>;
 }

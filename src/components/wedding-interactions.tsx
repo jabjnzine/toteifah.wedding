@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarPlus, Check, Download, Heart, Mail, Music2, VolumeX, X } from "lucide-react";
 import { wedding, weddingDate, weddingIdentity } from "@/lib/wedding";
 import { RibbonBow, TinyFlower } from "./ornaments";
+import { useWeddingAudio } from "./wedding-audio";
 
 export function WeddingMotion() {
   useEffect(() => {
@@ -61,6 +62,7 @@ function Modal({ children, label, onClose, className = "" }: { children: ReactNo
 }
 
 export function InvitationButton() {
+  const { startFromInvitation } = useWeddingAudio();
   const [isOpen, setIsOpen] = useState(false);
   const [isUnsealed, setIsUnsealed] = useState(false);
   const envelopeRef = useRef<HTMLDivElement>(null);
@@ -72,7 +74,7 @@ export function InvitationButton() {
       .to(envelopeRef.current, { y: 15, opacity: 0, duration: 0.4 }, "-=.1");
   }
   return <>
-    <button className="button button-wine" onClick={() => { setIsUnsealed(false); setIsOpen(true); }}><Mail size={16} /> เปิดการ์ดเชิญ <ArrowRight size={16}/></button>
+    <button className="button button-wine" onClick={() => { startFromInvitation(); setIsUnsealed(false); setIsOpen(true); }}><Mail size={16} /> เปิดการ์ดเชิญ <ArrowRight size={16}/></button>
     {isOpen && <Modal label="การ์ดเชิญงานแต่งงาน" onClose={() => setIsOpen(false)} className="invitation-modal">
       {isUnsealed ? <div className="invitation-content">
         <RibbonBow className="invitation-bow"/>
@@ -190,25 +192,8 @@ export function RsvpButton() {
 }
 
 export function MusicButton() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const audioRef = useRef<AudioContext | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); void audioRef.current?.close(); }, []);
-  async function toggleMusic() {
-    if (isPlaying) { if (timerRef.current) clearInterval(timerRef.current); await audioRef.current?.close(); audioRef.current = null; setIsPlaying(false); return; }
-    try {
-      const audio = new AudioContext(); audioRef.current = audio; await audio.resume();
-      const notes = [261.63, 329.63, 392, 523.25, 440, 392, 329.63, 293.66, 261.63, 349.23, 440, 523.25, 493.88, 392, 329.63, 293.66];
-      let cursor = 0;
-      function playNote() {
-        const oscillator = audio.createOscillator(); const gain = audio.createGain();
-        oscillator.type = "sine"; oscillator.frequency.value = notes[cursor++ % notes.length];
-        gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(.055, audio.currentTime + .035); gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + 1.7);
-        oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + 1.8);
-      }
-      playNote(); timerRef.current = setInterval(playNote, 650); setIsPlaying(true); setHasError(false);
-    } catch { setHasError(true); }
-  }
-  return <div className="music-widget"><span>{hasError ? "เปิดเสียงไม่ได้" : isPlaying ? "a little love song" : "a little music?"}</span><button className={isPlaying ? "music-button is-playing" : "music-button"} onClick={toggleMusic} aria-label={isPlaying ? "ปิดเพลงประกอบ" : "เปิดเพลงประกอบ"} aria-pressed={isPlaying}>{isPlaying ? <Music2 size={18}/> : <VolumeX size={18}/>}</button></div>;
+  const { isPlaying, isLoading, hasError, toggleMusic } = useWeddingAudio();
+  const isActive = isPlaying || isLoading;
+  const label = hasError ? "แตะเพื่อลองเปิดเพลงอีกครั้ง" : isLoading ? "กำลังโหลดเพลง…" : isPlaying ? wedding.music.title : "เปิดเพลงคลอเบา ๆ";
+  return <div className="music-widget"><span className="music-track-name" aria-live="polite" title={`${wedding.music.title} — ${wedding.music.artist}`}>{label}</span><button className={isActive ? "music-button is-playing" : "music-button"} onClick={toggleMusic} aria-label={isActive ? "ปิดเพลงประกอบ" : "เปิดเพลงประกอบ"} aria-pressed={isActive} aria-busy={isLoading}>{isActive ? <Music2 size={18}/> : <VolumeX size={18}/>}</button></div>;
 }

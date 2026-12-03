@@ -22,6 +22,12 @@ export const wedding = {
   hashtag: "ToteiAndFahForever",
   // Optional real collection URL, e.g. a Google Form. Empty uses a clearly labeled local demo.
   rsvpUrl: "",
+  music: {
+    src: "/audio/rak-nan-nan.mp3",
+    title: "รักนานๆ",
+    artist: "โดม จารุวัฒน์ x TorSaksit (Piano & i Live)",
+    volume: 0.25,
+  },
   dressCode: [
     { color: "#004aad", label: "ROYAL BLUE", thai: "น้ำเงิน" },
     { color: "#89c9e9", label: "SKY BLUE", thai: "ฟ้า" },

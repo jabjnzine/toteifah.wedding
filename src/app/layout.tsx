@@ -7,6 +7,7 @@ import "@fontsource/dm-sans/500.css";
 import "@fontsource/noto-sans-thai/400.css";
 import "./globals.css";
 import { wedding, weddingDate, weddingIdentity } from "@/lib/wedding";
+import { WeddingAudioProvider } from "@/components/wedding-audio";
 
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ||
@@ -26,5 +27,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="th"><body>{children}</body></html>;
+  return <html lang="th"><body><WeddingAudioProvider>{children}</WeddingAudioProvider></body></html>;
 }
